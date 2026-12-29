@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Crea un episodio DCATV nuevo a partir de este template.
+# Crea un episodio DCATV nuevo a partir del brand kit / scaffold.
 #
-# Uso:
-#   ./scripts/new-episode.sh dcatv_e2
-#   ./scripts/new-episode.sh dcatv_e2 --base ~/projects/videos/podcast_dalecoloratuvida
-#   ./scripts/new-episode.sh dcatv_e3 --media main_e3 --title "Título del episodio"
-#   ./scripts/new-episode.sh dcatv_e4 --no-git --no-placeholders
+# Uso (desde cualquier carpeta, con el comando instalado en ~/.local/bin):
+#   new-dcatv-episode dcatv_e2
+#   new-dcatv-episode dcatv_e2 --title "Título del episodio"
+#   new-dcatv-episode dcatv_e3 --base ~/projects/videos/podcast_dalecoloratuvida
 #
-# Por defecto crea el episodio como hermana de esta carpeta:
-#   .../podcast_dalecoloratuvida/dcatv_e2
+# También se puede ejecutar directamente:
+#   ~/projects/videos/podcast_dalecoloratuvida/dcatv-template/scripts/new-episode.sh dcatv_e2
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
 TEMPLATE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 EPISODE=""
@@ -21,22 +21,20 @@ INIT_GIT=true
 
 usage() {
   cat <<'EOF'
-Uso: ./scripts/new-episode.sh <episodio> [opciones]
+Uso: new-dcatv-episode <episodio> [opciones]
 
-Crea una carpeta nueva copiando el template DCATV (sin .git ni cachés),
-ejecuta scripts/init-episode.mjs y deja un repositorio git inicializado.
+Crea una carpeta nueva copiando la capa reutilizable del scaffold DCATV
+(logos, lower-third, skills, docs y configuración), sin index.html ni timeline.
 
 Opciones:
-  --base <dir>        Carpeta donde crear el episodio (default: padre del template)
-  --media <prefijo>   Prefijo de medios (default: main_eN si el episodio termina en _eN)
+  --base <dir>        Carpeta donde crear el episodio (default: padre del scaffold)
   --title <texto>     Título legible del episodio
   --no-git            No inicializar repositorio git
-  --no-placeholders   No generar medios placeholder con ffmpeg
   -h, --help          Mostrar esta ayuda
 
 Ejemplos:
-  ./scripts/new-episode.sh dcatv_e2
-  ./scripts/new-episode.sh dcatv_e2 --media main_e2
+  new-dcatv-episode dcatv_e2
+  new-dcatv-episode dcatv_e2 --title "Título del episodio 2"
 EOF
 }
 
@@ -51,11 +49,6 @@ while [[ $# -gt 0 ]]; do
       BASE="$2"
       shift 2
       ;;
-    --media)
-      [[ $# -ge 2 ]] || { echo "ERROR: Falta valor para --media" >&2; exit 1; }
-      EXTRA_INIT_ARGS+=("--media" "$2")
-      shift 2
-      ;;
     --title)
       [[ $# -ge 2 ]] || { echo "ERROR: Falta valor para --title" >&2; exit 1; }
       EXTRA_INIT_ARGS+=("--title" "$2")
@@ -63,10 +56,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-git)
       INIT_GIT=false
-      shift
-      ;;
-    --no-placeholders)
-      EXTRA_INIT_ARGS+=("--no-placeholders")
       shift
       ;;
     -*)
@@ -99,8 +88,8 @@ fi
 
 META_ID="$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).id||"")}catch{}' "$TEMPLATE_DIR/meta.json" 2>/dev/null || true)"
 if [[ -n "$META_ID" && "$META_ID" != "__EPISODE__" ]]; then
-  echo "ERROR: new-episode.sh debe ejecutarse desde dcatv-template (meta.json ya está inicializado como '$META_ID')." >&2
-  echo "       Para crear otro episodio usa el template original." >&2
+  echo "ERROR: new-dcatv-episode debe ejecutarse desde dcatv-template (meta.json ya está inicializado como '$META_ID')." >&2
+  echo "       Para crear otro episodio usa el comando original." >&2
   exit 1
 fi
 
@@ -146,7 +135,7 @@ echo "Creando $EPISODE en $DEST ..."
 if [[ "$INIT_GIT" == true ]]; then
   if git -C "$DEST" init -b main >/dev/null 2>&1 || git -C "$DEST" init >/dev/null 2>&1; then
     git -C "$DEST" add -A
-    if git -C "$DEST" commit -m "Inicializa $EPISODE desde template DCATV" >/dev/null 2>&1; then
+    if git -C "$DEST" commit -m "Inicializa $EPISODE desde scaffold DCATV" >/dev/null 2>&1; then
       echo "Repositorio git inicializado con commit inicial."
     else
       echo "Aviso: no se pudo crear el commit inicial (revisa git config user.name/user.email)." >&2
@@ -161,8 +150,7 @@ cat <<EOF
 Listo: $DEST
 
   cd "$DEST"
-  PATH="\$HOME/.nvm/versions/node/v22.23.5/bin:\$PATH" npm run check
-  PATH="\$HOME/.nvm/versions/node/v22.23.5/bin:\$PATH" npm run dev
 
-Recuerda reemplazar los medios placeholder antes de renderizar.
+Agrega los medios reales en assets/video, assets/audio y assets/img,
+coloca la intro en assets/video/intro.mp4 y crea index.html desde cero.
 EOF

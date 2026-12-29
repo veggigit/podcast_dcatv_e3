@@ -82,8 +82,15 @@ https://hyperframes.heygen.com/llms.txt
 
 ## Project Structure
 
-- `index.html` — main composition (root timeline)
-- `compositions/` — sub-compositions referenced via `data-composition-src`
+- `index.html` — main composition (root timeline); se crea desde cero para cada episodio/proyecto
+- `compositions/` — sub-composiciones y componentes reutilizables referenciados via `data-composition-src`
+- `assets/audio/` — voz, música, SFX y transcripciones
+- `assets/video/` — video principal, intro.mp4 y material audiovisual (`raw/`, `edit/`)
+- `assets/img/` — imágenes, posters y logos (`logos/` o `brand/`)
+- `refs/` — referencias gráficas y de movimiento (no son medios finales)
+- `promps/` — prompts y briefs de producción
+- `renders/` — renders finales
+- `scripts/` — scripts de scaffold/init
 - `meta.json` — project metadata (id, name)
 - `transcript.json` — whisper word-level transcript (if generated)
 
