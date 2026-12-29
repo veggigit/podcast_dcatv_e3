@@ -79,7 +79,15 @@ if (currentMeta.id && !currentMeta.id.startsWith("__") && currentMeta.id !== epi
   process.exit(1);
 }
 
-const replacements = [["__EPISODE__", episode]];
+function deriveMedia(episodeName) {
+  const match = episodeName.match(/(?:^|_)e(\d+)$/i);
+  return match ? `main_e${match[1]}` : `main_${episodeName}`;
+}
+
+const replacements = [
+  ["__EPISODE__", episode],
+  ["__MEDIA__", deriveMedia(episode)],
+];
 
 const SKIP_DIRS = new Set([
   ".git",
