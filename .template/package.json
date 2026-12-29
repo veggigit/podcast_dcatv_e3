@@ -1,0 +1,12 @@
+{
+  "name": "__EPISODE__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "init": "node scripts/init-episode.mjs",
+    "dev": "npx --yes hyperframes@0.9.70 preview",
+    "check": "npx --yes hyperframes@0.9.70 check",
+    "render": "npx --yes hyperframes@0.9.70 render",
+    "publish": "npx --yes hyperframes@0.9.70 publish"
+  }
+}

@@ -1,13 +1,7 @@
 {
-  "name": "__EPISODE__",
+  "name": "dcatv-template",
   "private": true,
-  "type": "module",
   "scripts": {
-    "init": "node scripts/init-episode.mjs",
-    "new": "bash scripts/new-episode.sh",
-    "dev": "npx --yes hyperframes@0.9.70 preview",
-    "check": "npx --yes hyperframes@0.9.70 check",
-    "render": "npx --yes hyperframes@0.9.70 render",
-    "publish": "npx --yes hyperframes@0.9.70 publish"
+    "new": "node .template/new.mjs"
   }
 }

@@ -83,6 +83,7 @@ const replacements = [["__EPISODE__", episode]];
 
 const SKIP_DIRS = new Set([
   ".git",
+  ".template",
   "node_modules",
   ".agents",
   ".hyperframes",

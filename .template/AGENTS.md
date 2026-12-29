@@ -91,6 +91,7 @@ https://hyperframes.heygen.com/llms.txt
 - `promps/` — prompts y briefs de producción
 - `renders/` — renders finales
 - `scripts/` — scripts de scaffold/init
+- `.template/` — copia oculta del scaffold original; fuente del template y actualizable desde GitHub (no editar para el episodio/proyecto)
 - `meta.json` — project metadata (id, name)
 - `transcript.json` — whisper word-level transcript (if generated)
 

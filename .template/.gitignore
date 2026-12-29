@@ -1,0 +1,41 @@
+# Dependencias
+node_modules/
+
+# Renders de salida
+renders/
+output/
+*.render.mp4
+review.mp4
+output.mp4
+
+# Cache y temporales de Hyperframes / Chrome
+.hyperframes/
+.cache/
+tmp/
+.transcode-cache/
+.waveform-cache/
+.thumbnails/
+
+# Metadatos locales de media-use
+.media/
+
+# Medios pesados (se respaldan en Drive; los logos de marca sí se versionan)
+assets/audio/*
+!assets/audio/*.transcript.json
+assets/video/*
+assets/img/*
+!assets/img/logos/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Entorno y secretos
+.env
+.env.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
