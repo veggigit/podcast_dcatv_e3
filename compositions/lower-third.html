@@ -1,0 +1,145 @@
+<html
+  data-composition-variables='[
+  {"id":"variant","type":"enum","label":"Tipo de banner","default":"Dato","options":[{"value":"Anfitriona","label":"Anfitriona"},{"value":"Invitada","label":"Invitada"},{"value":"Dato","label":"Dato"}]},
+  {"id":"text","type":"string","label":"Texto","default":"Texto de apoyo"},
+  {"id":"duration","type":"number","label":"Duración en pantalla (s)","default":6,"min":1,"max":60,"step":0.1}
+]'
+>
+  <template>
+    <style>
+      #root {
+        position: absolute;
+        inset: 0;
+      }
+
+      .lt-banner {
+        position: absolute;
+        bottom: 6%;
+        left: 5%;
+        box-sizing: border-box;
+        width: fit-content;
+        max-width: 650px;
+        background: rgba(15, 15, 20, 0.78);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        padding: 1rem 1.25rem;
+        border-radius: 0.8rem;
+        border-left: 4px solid #3b82f6;
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+        font-size: 1.15rem;
+        line-height: 1.4;
+      }
+
+      .lt-banner[data-variant="Anfitriona"] {
+        max-width: 550px;
+      }
+
+      .lt-banner[data-variant="Invitada"] {
+        left: auto;
+        right: 5%;
+        max-width: 550px;
+        border-left: none;
+        border-right: 4px solid #3b82f6;
+        text-align: right;
+      }
+
+      .lt-banner[data-variant="Dato"] {
+        max-width: 650px;
+      }
+
+      .lt-label {
+        display: inline-block;
+        margin-bottom: 0.45rem;
+        padding: 0.18rem 0.5rem;
+        border-radius: 0.35rem;
+        background: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.2;
+      }
+
+      .lt-text {
+        margin: 0;
+        font-size: 1.15rem;
+        line-height: 1.4;
+        color: #ffffff;
+      }
+    </style>
+
+    <div id="root" data-composition-id="lower-third" data-width="1920" data-height="1080">
+      <div id="lt-card" class="lt-banner" data-variant="Dato">
+        <span id="lt-label" class="lt-label" data-layout-ignore>Dato</span>
+        <p id="lt-text" class="lt-text">Texto de apoyo</p>
+      </div>
+    </div>
+
+    <script>
+      const { variant, text, duration } = window.__hyperframes.getVariables();
+
+      const card = document.getElementById("lt-card");
+      const label = document.getElementById("lt-label");
+      const body = document.getElementById("lt-text");
+
+      const variantName = variant || "Dato";
+      card.setAttribute("data-variant", variantName);
+      label.textContent = variantName;
+      body.textContent = text || "";
+
+      function cubicBezier(x1, y1, x2, y2) {
+        const cx = 3 * x1;
+        const bx = 3 * (x2 - x1) - cx;
+        const ax = 1 - cx - bx;
+        const cy = 3 * y1;
+        const by = 3 * (y2 - y1) - cy;
+        const ay = 1 - cy - by;
+        const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+        const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+        const solveX = (x) => {
+          let t = x;
+          for (let i = 0; i < 8; i += 1) {
+            const delta = sampleX(t) - x;
+            if (Math.abs(delta) < 1e-5) break;
+            const slope = (3 * ax * t + 2 * bx) * t + cx;
+            if (Math.abs(slope) < 1e-6) break;
+            t -= delta / slope;
+          }
+          return t;
+        };
+        return (progress) => sampleY(solveX(progress));
+      }
+
+      const ease = cubicBezier(0.22, 1, 0.36, 1);
+      const motion = {
+        Anfitriona: { x: -40, y: 0 },
+        Invitada: { x: 40, y: 0 },
+        Dato: { x: 0, y: 30 },
+      }[variantName] || { x: 0, y: 30 };
+
+      const total = Number(duration) || 6;
+      const enter = 0.6;
+      const exit = 0.6;
+      const exitAt = Math.max(enter, total - exit - 0.02);
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        card,
+        { opacity: 0, x: motion.x, y: motion.y },
+        { opacity: 1, x: 0, y: 0, duration: enter, ease },
+        0,
+      );
+
+      tl.to(
+        card,
+        { opacity: 0, x: motion.x, y: motion.y, duration: exit, ease },
+        exitAt,
+      );
+
+      window.__timelines["lower-third"] = tl;
+    </script>
+  </template>
+</html>
