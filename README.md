@@ -1,96 +1,136 @@
-# dcatv-template
+# Episodio DCATV — HyperFrames
 
-Template de GitHub para crear episodios de **Dale Color a Tu Vida** con
-[HyperFrames](https://hyperframes.heygen.com). No requiere instalar comandos
-globales ni depende de rutas de una máquina específica: solo Node y Git.
+Proyecto de episodio de **Dale Color a Tu Vida** (`dcatv_e2`, `dcatv_e3`, ...),
+generado desde el template `dcatv-template`.
 
-La fuente reutilizable vive oculta en `.template/`; al ejecutar `npm run new`
-se crea el scaffolding completo en la raíz del repo clonado y `.template/`
-queda oculto dentro del proyecto para poder actualizarlo desde GitHub.
+Este proyecto no incluye `index.html`, timeline, duración fija, video principal,
+audio, música ni textos de episodio. La composición se construye desde cero para
+este capítulo usando los medios reales y la capa reutilizable de marca.
 
----
-
-## 1. Crear un episodio (desde cualquier máquina)
-
-Requisitos:
-
-- Node.js >= 22 (el shell por defecto puede tener Node 18; exporta Node 22 antes de usar HyperFrames).
-- Git.
-- FFmpeg (para revisar/renderizar medios; el scaffolding no lo necesita para copiarse).
-- opencode (para trabajar con el agente).
-
-Clona el template con el nombre del episodio:
-
-```bash
-git clone git@github.com:TU_USUARIO/dcatv-template.git dcatv_e2
-cd dcatv_e2
-npm run new -- --title "Título del episodio 2"
-```
-
-También funciona sin título; usa el nombre de la carpeta como episodio:
-
-```bash
-npm run new
-```
-
-O indicando el nombre explícitamente:
-
-```bash
-npm run new -- dcatv_e2 --title "Título del episodio 2"
-```
-
-`npm run new`:
-
-1. Copia el contenido de `.template/` a la raíz (sin tocar `.git` ni `.template`).
-2. Aplica el nombre del episodio en `package.json` y `meta.json`.
-3. Crea la estructura de carpetas (`assets/audio`, `assets/video/raw`,
-   `assets/video/edit`, `assets/img/logos`, `compositions`, `refs`, `promps`,
-   `renders`).
-4. Deja `.template/` oculto como fuente del scaffold.
-
-No genera `index.html`, timeline, placeholders ni medios falsos: cada episodio
-se compone desde cero con sus medios reales.
-
-Después conviene registrar el estado inicial en Git:
-
-```bash
-git add -A
-git commit -m "Inicializa dcatv_e2 desde dcatv-template"
-```
+La capa reutilizable (skills, logos, `DESIGN.md`, `MOTION.md`, componente
+`lower-third.html`, scripts) vive en `.template/` de forma oculta. No edites
+`.template/` para trabajo del episodio: es la copia fuente del scaffold y sirve
+para traer actualizaciones del template.
 
 ---
 
-## 2. Actualizar o editar el template
+## 1. Estructura de carpetas y para qué sirve cada una
 
-El repo clonado conserva `.template/` (oculto). Para trabajar con el template
-en GitHub:
-
-- En el repo del template (`dcatv-template`), edita cualquier archivo dentro de
-  `.template/` y haz commit/push al repo de GitHub.
-- En un episodio ya creado, si quieres traer mejoras del template:
-
-```bash
-# Si el proyecto tiene su propio origin, agrega el template como upstream:
-git remote add upstream git@github.com:TU_USUARIO/dcatv-template.git
-git pull upstream main
+```text
+dcatv_e2/
+├── .template/               # Copia oculta del scaffold original; fuente editable
+│                            # y actualizable desde GitHub (no es contenido del episodio).
+├── .agents/skills/          # Skills de proyecto que usa opencode/agente.
+├── assets/
+│   ├── audio/               # Voz/audio limpio, música de fondo (BGM), SFX y
+│   │                        # transcripciones. Se respalda en Drive.
+│   ├── img/                 # Imágenes, posters, capturas y recursos gráficos.
+│   │   └── logos/           # Logos de marca (SVG); se versionan en Git.
+│   └── video/               # Video principal, intro.mp4 y material audiovisual.
+│       ├── raw/             # Material original descargado de Drive (GoPro/raw).
+│       └── edit/            # Exportaciones o archivos intermedios de edición.
+├── compositions/            # Componentes reutilizables de HyperFrames.
+│   └── lower-third.html     # Diseño base de lower thirds con variables.
+├── refs/                    # Referencias gráficas y de movimiento (moodboards,
+│                            # capturas, ejemplos). No son medios finales.
+├── promps/                  # Prompts y briefs de producción del episodio.
+├── scripts/                 # Scripts de inicialización del scaffold.
+├── renders/                 # Renders finales y entregables. Se respalda en Drive.
+├── AGENTS.md                # Instrucciones para el agente HyperFrames.
+├── CLAUDE.md
+├── DESIGN.md                # Reglas de diseño: banners, logos, animación.
+├── MOTION.md                # Skills y recursos permitidos.
+├── RCLONE_SYNC.md           # Guía de respaldo/sincronización con Google Drive.
+├── hyperframes.json         # Configuración HyperFrames.
+├── index.html               # NO viene en el scaffold: se crea desde cero por episodio.
+├── meta.json                # id/nombre/fecha/título del episodio.
+├── package.json             # Scripts de HyperFrames fijados a 0.9.70.
+├── rclone-sync.sh           # Script de descarga/subida a Google Drive.
+├── rclone-filter            # Filtro de exclusión para descargas.
+└── rclone-upload.filter     # Filtro de subida (assets/ + renders/).
 ```
 
-Los cambios del template llegan a `.template/`. Las mejoras que quieras pasar
-al episodio ya creado se copian/adaptan a mano desde `.template/` para no
-pisar el trabajo del episodio.
+Notas:
+
+- `assets/audio`, `assets/video` y `assets/img` siguen la misma estructura que
+  Google Drive (`podcast_dalecoloratuvida/<episodio>/assets/...`).
+- `index.html` y las composiciones específicas del episodio se escriben desde
+  cero. El único HTML que se reutiliza es el componente de lower third.
+- La intro se reutiliza renderizada como `assets/video/intro.mp4`.
+- `.template/` contiene la misma capa base (skills, logos, componente, docs,
+  scripts) sin el trabajo del episodio. Si actualizas el template en GitHub,
+  puedes traer los cambios con `git pull` o `git pull upstream main`.
 
 ---
 
-## 3. Qué contiene `.template/`
+## 2. Flujo de trabajo del episodio
 
-- Las mismas skills de proyecto en `.agents/skills/` y `skills-lock.json`.
-- `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `MOTION.md`.
-- Logos de marca en `assets/img/logos/`.
-- Componente reutilizable `compositions/lower-third.html`.
-- Scripts `rclone` y documentación de respaldo (`RCLONE_SYNC.md`).
-- `package.json` con HyperFrames fijado en `0.9.70`.
-- Estructura base y `README.md` del futuro episodio.
+1. Agregar los medios reales:
+   - Video principal: `assets/video/...`
+   - Audio/voz limpia: `assets/audio/...`
+   - Música/SFX: `assets/audio/...`
+   - Intro renderizada: `assets/video/intro.mp4`
+   - Imágenes/posters: `assets/img/...`
+   - Referencias visuales: `refs/...`
+2. Agregar/actualizar la transcripción si corresponde.
+3. Pedir al agente que cree `index.html` y la timeline **desde cero** usando:
+   - `DESIGN.md`, `MOTION.md`, `AGENTS.md` y skills;
+   - los medios reales y su duración;
+   - el componente `compositions/lower-third.html` con la información y tiempos
+     propios del episodio;
+   - `assets/video/intro.mp4` como intro cuando corresponda.
+4. Validar y revisar:
 
-La carpeta `.template/` se versiona en Git: es la fuente de verdad del
-template, pero queda oculta por empezar con punto. No la edites desde un
-episodio salvo que estés actualizando el template a propósito.
+```bash
+export PATH="$HOME/.nvm/versions/node/v22.23.5/bin:$PATH"
+npm run check
+npx hyperframes@0.9.70 snapshot --at 1,6,10
+```
+
+5. Preview y render:
+
+```bash
+npx hyperframes preview --background
+npm run render
+```
+
+Los scripts de `package.json` fijan `hyperframes@0.9.70` para renders
+reproducibles.
+
+---
+
+## 3. Audio y medios
+
+- Mantener la voz principal en **FLAC sin pérdida** cuando exista maestro limpio.
+- No usar el audio crudo del video si tiene ruido; usar la pista limpia separada.
+- Para música de fondo, preferir archivos sin pérdida y evitar limitadores o
+  compresores agresivos que alteren los picos.
+- Si se arma un loop de BGM, usar micro-crossfades en el límite musical correcto
+  y verificar que no haya silencios ni clics en las transiciones.
+- Calibrar `data-volume` de `#bgm` según el loudness integrado del archivo para
+  que quede sutil bajo la voz.
+- Si se usa música con licencia CC BY, incluir la atribución completa en la
+  descripción o créditos del video publicado.
+- La intro va como archivo renderizado `assets/video/intro.mp4`, no como HTML
+  reconstruido en cada episodio.
+
+---
+
+## 4. Respaldo con Google Drive (`rclone`)
+
+El script usa el remoto `gdrive-videos-podcast` y la carpeta
+`podcast_dalecoloratuvida`, respetando la estructura `assets/` + `renders/`:
+
+```bash
+./rclone-sync.sh -d DOWNLOAD -f dcatv_e2
+./rclone-sync.sh -d DOWNLOAD -f dcatv_e2 -c audio -y
+./rclone-sync.sh -d UPLOAD -f dcatv_e2
+./rclone-sync.sh -d UPLOAD -f dcatv_e2 -c renders -y
+```
+
+Por defecto hace **dry-run**; agrega `-y` para transferir de verdad. La guía
+completa está en `RCLONE_SYNC.md`.
+
+Git versiona código, skills, prompts, composiciones reutilizables, logos y
+referencias livianas; los medios pesados de `assets/` y `renders/` se respaldan
+en Drive.
